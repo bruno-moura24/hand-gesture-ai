@@ -1,117 +1,86 @@
-# Detector de Números por Gestos de Mão com IA
+# Hand Gesture AI
 
-Este projeto utiliza visão computacional e aprendizado de máquina para reconhecer gestos de mão que representam números de 0 a 5, usando a webcam do computador. O sistema foi desenvolvido em Python, utilizando OpenCV, MediaPipe e scikit-learn.
+Reconhece, pela webcam, os números de 0 a 5 mostrados com a mão.
 
-## Sumário
-- [Descrição do Projeto](#descrição-do-projeto)
-- [Funcionamento do Código](#funcionamento-do-código)
-- [Treinamento do Modelo](#treinamento-do-modelo)
-- [Como Executar](#como-executar)
-- [Estrutura do Projeto](#estrutura-do-projeto)
-- [Referências](#referências)
+![Seis mãos desenhadas com pontos e linhas, uma para cada número de 0 a 5](docs/gestos.svg)
 
----
+_Primeira amostra de cada gesto no dataset do projeto, desenhada a partir das coordenadas gravadas._
 
-## Descrição do Projeto
-O objetivo é detectar gestos de mão capturados pela webcam e classificá-los como números de 0 a 5. O projeto utiliza:
-- **MediaPipe** para detecção dos pontos de referência (landmarks) da mão.
-- **OpenCV** para captura e exibição das imagens da webcam.
-- **scikit-learn** para treinar e utilizar o modelo de classificação dos gestos.
+Em vez de treinar um modelo com imagens inteiras, o projeto usa só a posição de 21 pontos da mão. O problema fica pequeno o bastante para um classificador simples, que treina em segundos.
 
-## Funcionamento do Código
+## Como funciona
 
-### 1. Captura e Processamento da Imagem
-O arquivo `main.py` faz a captura da imagem da webcam, processa com MediaPipe para detectar a mão e extrai os landmarks.
+1. **Captura:** o OpenCV lê a webcam quadro a quadro.
+2. **Pontos da mão:** o MediaPipe localiza 21 pontos, do punho à ponta dos dedos.
+3. **Vetor:** as coordenadas `x` e `y` viram 42 números.
+4. **Classificação:** um SVM, do scikit-learn, devolve o número mais provável e a confiança.
+5. **Resultado:** o número aparece sobre o vídeo, em tempo real.
 
-### 2. Extração de Features
-A função `extrair_landmarks` (em `utils/feature_extractor.py`) transforma os landmarks em um vetor de características (features) que representa a posição dos pontos da mão.
+## Como rodar
 
-### 3. Classificação do Gesto
-O vetor de características é passado para o modelo treinado (carregado em `classify.py`), que retorna o número detectado e a confiança da predição.
+Você precisa de Windows, uma webcam e **Python 3.10, 3.11 ou 3.12**. A versão do MediaPipe usada aqui não funciona no Python 3.13 ou superior.
 
-### 4. Exibição do Resultado
-O resultado é exibido na tela, sobreposto à imagem da webcam, e também impresso no console.
+```bash
+git clone https://github.com/bruno-moura24/hand-gesture-ai.git
+cd hand-gesture-ai
 
-## Treinamento do Modelo
-
-O treinamento do modelo é realizado em `model/treinar_modelo.py`:
-1. **Coleta de Dados:**
-   - Os dados dos gestos são coletados usando o script `utils/coletar_dados.py`, que salva os landmarks em arquivos CSV na pasta `data/`.
-   - Cada arquivo representa um gesto (ex: `gesto_0.csv` para o número 0).
-2. **Preparação dos Dados:**
-   - Os arquivos CSV são lidos e combinados em um único dataset.
-   - Os dados são rotulados conforme o gesto correspondente.
-3. **Treinamento:**
-   - Um modelo de classificação (Nesse projeto foi utilizado o SVM.) é treinado usando scikit-learn.
-   - O modelo treinado é salvo em `model/classificador_gestos.pkl` usando joblib.
-
-## Estrutura do Projeto
-```
-├── main.py                  # Código principal para detecção em tempo real
-├── classify.py              # Carrega o modelo e faz a classificação
-├── requirements.txt         # Dependências do projeto
-├── README.md                # Documentação
-├── data/                    # Dados coletados dos gestos
-│   ├── gesto_0.csv
-│   └── ...
-├── model/
-│   ├── classificador_gestos.pkl  # Modelo treinado
-│   └── treinar_modelo.py         # Script de treinamento
-└── utils/
-    ├── coletar_dados.py          # Script para coleta de dados
-    └── feature_extractor.py      # Função para extrair features dos landmarks
-```
-
-## Como Executar
-
-### 1. Instale as dependências
-Abra o terminal na pasta do projeto e execute:
-```powershell
+py -3.11 -m venv venv
+venv\Scripts\activate
 pip install -r requirements.txt
-```
 
-### 2. Treine o modelo (opcional, se quiser criar um novo modelo)
-```powershell
-python model/treinar_modelo.py
-```
-
-### 3. Execute o detector de gestos
-```powershell
 python main.py
 ```
 
-A webcam será ativada e os gestos serão detectados em tempo real. Para sair, pressione `q`.
+Mostre a mão para a câmera. Para sair, pressione `q`.
 
-## Explicação Detalhada dos Arquivos
+## Treinar com os seus gestos
 
-### main.py
-- Inicializa MediaPipe e OpenCV.
-- Captura frames da webcam.
-- Detecta landmarks da mão.
-- Extrai features e classifica o gesto.
-- Exibe o resultado na tela.
+```bash
+# Pede o número do gesto e grava os pontos a cada tecla "s"
+python utils/coletar_dados.py
 
-### classify.py
-- Carrega o modelo treinado (`classificador_gestos.pkl`).
-- Função `classificar_gesto` recebe os landmarks e retorna o número do gesto e a confiança.
+# Treina de novo com todos os CSVs de data/
+python model/treinar_modelo.py
+```
 
-### utils/feature_extractor.py
-- Função para transformar os landmarks em vetor de características.
+## Resultados
 
-### utils/coletar_dados.py
-- Script para coletar dados dos gestos e salvar em CSV.
+O dataset tem 802 amostras, entre 114 e 149 por gesto. O acerto depende de como elas são separadas:
 
-### model/treinar_modelo.py
-- Lê os dados dos gestos.
-- Treina o modelo de classificação.
-- Salva o modelo treinado.
+| Separação entre treino e teste | Acerto |
+|---|---|
+| Aleatória, 20% para teste (a do script de treino) | 98% |
+| Últimos 20% gravados de cada gesto | 79% |
 
-## Referências
-- [Repositório original no GitHub](https://github.com/bruno-moura24/hand-gesture-ai.git)
-- [Documentação MediaPipe](https://google.github.io/mediapipe/solutions/hands.html)
-- [Documentação OpenCV](https://docs.opencv.org/)
-- [Documentação scikit-learn](https://scikit-learn.org/)
+A segunda linha é a mais realista. As amostras foram gravadas em sequência, então, na separação aleatória, quadros quase iguais caem no treino e no teste.
+
+## Limites conhecidos
+
+- A posição da mão na tela e a distância até a câmera influenciam o resultado, porque as coordenadas são relativas ao quadro.
+- Reconhece uma mão por vez.
+- A captura usa o DirectShow, específico do Windows.
+
+## Estrutura
+
+```
+main.py                    reconhecimento em tempo real
+classify.py                carrega o modelo e classifica
+utils/coletar_dados.py     grava novas amostras
+utils/feature_extractor.py transforma os pontos em vetor
+model/                     modelo treinado e script de treino
+data/                      amostras de cada gesto, em CSV
+tests/                     testes automatizados
+```
+
+## Testes
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+Os testes usam as amostras do repositório e não precisam de webcam.
 
 ---
 
-Projeto desenvolvido para fins educacionais e demonstração de IA aplicada à visão computacional.
+Projeto de estudo. A [página no portfólio](https://bruno-moura24.github.io/portfolio-v2/projetos/hand-gesture-ai/) explica as decisões técnicas.
