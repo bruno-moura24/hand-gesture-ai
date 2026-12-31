@@ -22,27 +22,27 @@ print("[i] Pressione 's' para salvar o frame. 'q' para sair.")
 
 while True:
     ret, frame = cap.read()
+    if not ret:
+        print("Não foi possível ler a webcam.")
+        break
+
     frame = cv2.flip(frame, 1)
     img_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     result = hands.process(img_rgb)
 
-    if result.multi_hand_landmarks:
-        for hand_landmarks in result.multi_hand_landmarks:
-            mp_drawing.draw_landmarks(frame, hand_landmarks, mp_hands.HAND_CONNECTIONS)
-
-            if cv2.waitKey(1) & 0xFF == ord('s'):
-                row = []
-                for lm in hand_landmarks.landmark:
-                    row.append(lm.x)
-                for lm in hand_landmarks.landmark:
-                    row.append(lm.y)
-                row.append(label)
-                with open(arquivo, mode='a', newline='') as f:
-                    csv.writer(f).writerow(row)
-                print("✔️ Frame salvo!")
+    hand_landmarks = result.multi_hand_landmarks[0] if result.multi_hand_landmarks else None
+    if hand_landmarks:
+        mp_drawing.draw_landmarks(frame, hand_landmarks, mp_hands.HAND_CONNECTIONS)
 
     cv2.imshow("Coleta de Dados", frame)
-    if cv2.waitKey(1) & 0xFF == ord('q'):
+    tecla = cv2.waitKey(1) & 0xFF
+
+    if tecla == ord('s') and hand_landmarks:
+        row = [lm.x for lm in hand_landmarks.landmark] + [lm.y for lm in hand_landmarks.landmark] + [label]
+        with open(arquivo, mode='a', newline='') as f:
+            csv.writer(f).writerow(row)
+        print("✔️ Frame salvo!")
+    elif tecla == ord('q'):
         break
 
 cap.release()

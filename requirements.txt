@@ -1,6 +1,8 @@
-opencv-python
-mediapipe
-scikit-learn
+# O código usa mp.solutions, removida nas versões atuais do MediaPipe.
+# A 0.10.21 funciona até o Python 3.12 e já instala o OpenCV.
+mediapipe==0.10.21
+
+# Mesma versão que gerou model/classificador_gestos.pkl
+scikit-learn==1.7.1
 joblib
 pandas
-numpy
