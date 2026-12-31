@@ -107,7 +107,7 @@ A webcam será ativada e os gestos serão detectados em tempo real. Para sair, p
 - Salva o modelo treinado.
 
 ## Referências
-- [Repositório original no GitHub](https://github.com/bitguardian/hand-gesture-ai.git)
+- [Repositório original no GitHub](https://github.com/bruno-moura24/hand-gesture-ai.git)
 - [Documentação MediaPipe](https://google.github.io/mediapipe/solutions/hands.html)
 - [Documentação OpenCV](https://docs.opencv.org/)
 - [Documentação scikit-learn](https://scikit-learn.org/)
