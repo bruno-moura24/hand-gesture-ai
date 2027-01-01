@@ -83,6 +83,10 @@ python -m pytest
 
 Os testes usam as amostras do repositório e não precisam de webcam.
 
+## Licença
+
+[MIT](LICENSE)
+
 ---
 
 Projeto de estudo. A [página no portfólio](https://bruno-moura24.github.io/portfolio-v2/projetos/hand-gesture-ai/) explica as decisões técnicas.
