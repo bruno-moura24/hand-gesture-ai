@@ -1,5 +1,7 @@
 # Hand Gesture AI
 
+[![Testes](https://github.com/bruno-moura24/hand-gesture-ai/actions/workflows/testes.yml/badge.svg)](https://github.com/bruno-moura24/hand-gesture-ai/actions/workflows/testes.yml)
+
 Reconhece, pela webcam, os números de 0 a 5 mostrados com a mão.
 
 ![Seis mãos desenhadas com pontos e linhas, uma para cada número de 0 a 5](docs/gestos.svg)
